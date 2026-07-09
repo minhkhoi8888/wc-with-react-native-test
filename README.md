@@ -1,97 +1,79 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# Web3 App
 
-# Getting Started
+This is a React Native project with integrated Web3 capabilities using [Reown AppKit (formerly WalletConnect)](https://reown.com/appkit).
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+## 🚀 Getting Started
 
-## Step 1: Start Metro
+### Prerequisites
+- Node.js >= 22.11.0
+- React Native environment set up ([Guide](https://reactnative.dev/docs/environment-setup))
+- CocoaPods (for iOS)
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
-
-To start the Metro dev server, run the following command from the root of your React Native project:
-
+### Installation
+1. Clone the repository and install dependencies:
 ```sh
-# Using npm
+npm install
+# OR
+yarn install
+```
+
+2. Install iOS Pods:
+```sh
+cd ios && pod install && cd ..
+```
+
+### Running the App
+Start the Metro bundler:
+```sh
 npm start
-
-# OR using Yarn
-yarn start
 ```
-
-## Step 2: Build and run your app
-
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
-
-### Android
-
+Run on Android or iOS:
 ```sh
-# Using npm
 npm run android
-
-# OR using Yarn
-yarn android
-```
-
-### iOS
-
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
-
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
-
-```sh
-bundle install
-```
-
-Then, and every time you update your native dependencies, run:
-
-```sh
-bundle exec pod install
-```
-
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
-
-```sh
-# Using npm
+# OR
 npm run ios
-
-# OR using Yarn
-yarn ios
 ```
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+---
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+## 🔗 Wallet Connect (Reown AppKit) Integration
 
-## Step 3: Modify your app
+This project uses `@reown/appkit-react-native` to allow users to connect their Web3 wallets. Below is the documentation on how it is implemented in this codebase.
 
-Now that you have successfully run the app, let's make changes!
+### 1. Dependencies
 
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
+The following key packages are installed to support AppKit:
+- `@reown/appkit-react-native`: Core AppKit UI and logic.
+- `@reown/appkit-ethers-react-native`: Ethers adapter for AppKit.
+- `@walletconnect/react-native-compat`: Compatibility layer for React Native (crypto polyfills, etc.).
+- `viem` & `ethers`: Web3 utilities and interactions.
+- `@react-native-async-storage/async-storage`: Used for session persistence.
 
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
+### 2. Configuration (`src/config/AppKitConfig.ts`)
 
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
+The AppKit configuration is centralized in `src/config/AppKitConfig.ts`. 
 
-## Congratulations! :tada:
+- **Polyfills**: We import `@walletconnect/react-native-compat` at the very top to ensure React Native environment compatibility.
+- **Custom Storage**: A `customStorage` object is created implementing the AppKit `Storage` interface. This uses `@react-native-async-storage/async-storage` to ensure session data (like connected wallets) persists across app restarts securely.
+- **Adapter & Networks**: We use the `EthersAdapter` and configure it for networks like `mainnet` and `polygon`.
+- **Project ID**: The Reown `projectId` is configured here to authenticate with WalletConnect's cloud relays.
 
-You've successfully run and modified your React Native App. :partying_face:
+### 3. Provider Setup (`App.tsx`)
 
-### Now what?
+In `App.tsx`, the application is wrapped with the necessary providers to make AppKit available globally:
 
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
+- `AppKitProvider`: Wraps the main application and takes the `appKit` instance we created in the config file.
+- `<AppKit />`: This is the global modal component. It is placed at the root level (inside `AppKitProvider`) so it can be summoned from anywhere in the app.
 
-# Troubleshooting
+### 4. Usage
 
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
+To trigger the connection modal, the `<AppKitButton />` component is used. In this project, it is placed in the `AppContent` component inside `App.tsx`. 
 
-# Learn More
+When pressed, it will automatically open the AppKit modal, allowing the user to select their preferred wallet and connect to the app.
 
-To learn more about React Native, take a look at the following resources:
+```tsx
+import { AppKitButton } from '@reown/appkit-react-native';
 
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+// Inside your component
+<AppKitButton />
+```
